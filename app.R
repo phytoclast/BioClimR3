@@ -38,9 +38,10 @@ ui <- bslib::page_fluid(
                      choiceNames = list(HTML("<font size=-3>Monthly"), 
                                         HTML("Summer × Winter"), 
                                         HTML("Summer × Moisture"), 
+                                        HTML("Winter Cold"), 
                                         HTML("Map")
                      ),
-                     choiceValues = list(1,2,3,4),
+                     choiceValues = list(1,2,3,4,5),
                      selected = 1)),
       HTML("</font>")
     ),
@@ -392,6 +393,35 @@ server <- function(input, output) {
     geom_point(data=sclim, mapping=aes(x=lon, y=lat), color = 'red', size=2)+
 
     coord_sf(xlim = c(graphxmin,graphxmax), ylim = c(graphymin,graphymax)) + theme_void()
+  
+  #### -----
+  #climplot4 ----
+  #winter
+  bw1=data.frame(y=c(-45,6,9, 12,30,-45), x=c(15,15,12, 12,30,30))
+  bw2=data.frame(y=c(-45,-6,-3, 0,12,9,6,-45), x=c(3,3,0, 0,12,12,15,15))
+  bw3=data.frame(y=c(-45,0, -3,-6,-45), x=c(-45,0, 0,3,3))
+  
+  
+  climplot4 <- ggplot() +
+    geom_polygon(data=bw1, mapping=aes(x=x, y=y, fill='tropical'),alpha = 0.2)+
+    geom_polygon(data=bw2, mapping=aes(x=x, y=y, fill='subtropical'),alpha = 0.2)+
+    geom_polygon(data=bw3, mapping=aes(x=x, y=y, fill='continental'),alpha = 0.2)+
+    geom_point(mapping=aes(x=Tc, y=Tcl), color = 'black', size=5, shape =16)+
+    scale_fill_manual("Legend", values = c("continental" = "green",
+                                           "subtropical" = "yellow",
+                                           "tropical" = "darkred"
+    ))+
+    scale_y_continuous(name= "Low Temperature", breaks=seq(-60,30,3),
+                       expand=FALSE)+
+    scale_x_continuous(name= "Coldest Month Temperature", breaks=seq(-60,30,3), expand=FALSE)+
+    coord_fixed(ratio = 1,ylim = c(-45,30), xlim = c(-45,30))+
+    
+    labs(title = paste("Climate of ",climaclass, "", sep=""))+
+    theme_bw()+
+    theme(legend.position='none', axis.text.x = element_text(angle = 90, vjust = 0, hjust = 1), 
+          axis.text.y = element_text(vjust = 0), 
+          panel.grid.major = element_line(), panel.grid.minor = element_blank()) 
+  
   #######-----
   
     mtable <- df[,c('mon', 't', 'th', 'tl', 'p', 'e', 'a','u', 'Ra')]
@@ -402,8 +432,10 @@ server <- function(input, output) {
       climplot2
     }else if(input$RadioGraphtype == 3) {
       climplot3
-    }else if(input$RadioGraphtype == 4) {
+    }else if(input$RadioGraphtype == 5) {
       climmap
+    }else if(input$RadioGraphtype == 4) {
+      climplot4
     }
     
     

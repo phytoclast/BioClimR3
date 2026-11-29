@@ -3,8 +3,8 @@ library(climatools)
 library(ggplot2)
 setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 
-biomepts <- readRDS('data/biomepts.RDS')
-summits <- readRDS('data/summits.RDS')
+biomepts <- readRDS('raw_data/biomepts.RDS')
+summits <- readRDS('raw_data/summits.RDS')
 summits2 <- summits
 biomepts <- biomepts |> rbind(summits[,colnames(biomepts)])
 mon <- 1:12
@@ -31,7 +31,7 @@ for(i in 1:nrow(summits)){
 summits2$elev <- summits2$summit
 
 biomepts <- biomepts |> rbind(summits2[,colnames(biomepts)])
-saveRDS(biomepts,'data/biomeptsummits.RDS')
+saveRDS(biomepts,'raw_data/biomeptsummits.RDS')
 #------------
 library(climatools)
 library(ggplot2)
@@ -39,7 +39,7 @@ library(sf)
 library(terra)
 setwd(dirname(rstudioapi::getActiveDocumentContext()$path))
 
-bpts <- readRDS('data/biomeptsummits.RDS')
+bpts <- readRDS('raw_data/biomeptsummits.RDS')
 bpts <- st_drop_geometry(bpts)
 kth <- which(colnames(bpts) %in% 'th01')
 ktl <- which(colnames(bpts) %in% 'tl01')
@@ -60,12 +60,17 @@ petall <- apply(pet, MARGIN=1, FUN=sum)
 pptall <- apply(p, MARGIN=1, FUN=sum)
 Tcall <- apply(tmean, MARGIN=1, FUN=min)
 Tclall <- apply(tl, MARGIN=1, FUN=min)
-cindex <- pmin(Tcall,pmax(Tclall,Tcall-6)+3)
-
-bpts <- readRDS('data/biomeptsummits.RDS')
-bpts$Tg <- tg
-bpts$m <- pptall/(pptall+petall)
-bpts$cindex <- cindex
+bpts$Tc <- Tcall
+bpts$Tcl <- Tclall
+bpts$cindex <- pmin(bpts$Tc,pmax(bpts$Tcl,bpts$Tc-6)+3)
+bpts$crange <- bpts$Tg - bpts$cindex
+bpts$cindex2 <- pmin(2*bpts$Tc+bpts$Tcl)/3
+bpts$crange2 <- bpts$Tg - bpts$cindex2
+bpts <- bpts |> group_by(ECO_ID) |> mutate(m.group = median(m), Tg.group=median(Tg), elev.group = median(elev), cindex.group = median(cindex)) |> ungroup()
+# bpts <- readRDS('data/biomeptsummits.RDS')
+# bpts$Tg <- tg
+# bpts$m <- pptall/(pptall+petall)
+# bpts$cindex <- cindex
 unique(st_drop_geometry(bpts[,c("BIOME","BIOME_NAME")]))
 
 
@@ -94,6 +99,35 @@ unique(st_drop_geometry(bpts[,c("BIOME","BIOME_NAME")]))
 #                                                 Tg == 0  ~ 'ice')) |> subset(!is.na(Tg) &  !is.na(Tg) & !is.na(probiome)) |> st_drop_geometry()
 
 ptssf3 <- bpts |> mutate(veg1 = case_when(ECO_NAME %in% c('Guayanan Highlands moist forests','Florida sand pine scrub')|(grepl('scrub',ECO_NAME) & !grepl('forest',ECO_NAME)) ~ 'scrub',
+                                          BIOME %in% c(1,2,3,4,5,6)  & m.group >= 0.333 ~ 'forest',
+                                          BIOME %in% c(7,8,10) ~ 'grassland',
+                                          BIOME %in% c(12,13) | (BIOME %in% c(1,2,3,4,5,6)  & m.group < 0.333) ~ 'scrub'),
+                         winter1 = case_when(cindex.group < 0 & Tg.group-cindex.group >=12 ~ 'continental',
+                                             cindex.group < 12 & Tg.group-cindex.group >=6 & Tg < 18 ~ 'oceanic',
+                                             cindex.group < 12 & Tg.group-cindex.group >=6  ~ 'subtropical',
+                                             Tg.group >= 18 | elev.group >= 1000 ~ 'tropical',
+                                             TRUE ~ 'hyperoceanic'),
+                         rain1=case_when(m.group < 0.333 ~ 'desert',
+                                         m.group < 0.5 ~ 'dry',
+                                         m.group < 0.667 | Tg.group < 6 | !veg1 %in% 'forest'~ 'moist',
+                                         TRUE ~ 'rain'),
+                         summer1=case_when(Tg.group < 6 & elev.group >= 1000 ~ 'alpine',
+                                           Tg.group < 6  ~ 'arctic',
+                                           Tg.group < 12  & elev.group >= 1000~ 'subalpine',
+                                           Tg.group < 12   ~ 'boreal',
+                                           Tg.group < 18  & elev.group >= 1000 ~ 'montane',
+                                           Tg.group < 18   ~ 'hemiboreal',
+                                           Tg.group < 24  & elev.group >= 1000 ~ 'submontane',
+                                           Tg.group < 24   ~ 'warm',
+                                           TRUE   ~ 'hot'),
+                         probiome=case_when(Tg.group <= 0 ~ 'ice',
+                                            Tg.group < 6 & winter1 %in% 'tropical' ~ trimws(paste(winter1,summer1,rain1,'paramo')),
+                                            Tg.group < 6 ~ trimws(paste(winter1,summer1,rain1,'tundra')),
+                                            m.group < 0.2 ~ trimws(paste(winter1,summer1,'desert')),
+                                            !is.na(veg1) ~ trimws(paste(winter1,summer1,rain1,veg1))))
+
+#-----
+ptssf3 <- bpts |> mutate(veg1 = case_when(ECO_NAME %in% c('Guayanan Highlands moist forests','Florida sand pine scrub')|(grepl('scrub',ECO_NAME) & !grepl('forest',ECO_NAME)) ~ 'scrub',
                                           BIOME %in% c(1,2,3,4,5,6)  & m >= 0.333 ~ 'forest',
                                           BIOME %in% c(7,8,10) ~ 'grassland',
                                           BIOME %in% c(12,13) | (BIOME %in% c(1,2,3,4,5,6)  & m < 0.333) ~ 'scrub'),
@@ -120,10 +154,28 @@ ptssf3 <- bpts |> mutate(veg1 = case_when(ECO_NAME %in% c('Guayanan Highlands mo
                                             Tg < 6 ~ trimws(paste(winter1,summer1,rain1,'tundra')),
                                             m < 0.2 ~ trimws(paste(winter1,summer1,'desert')),
                                             !is.na(veg1) ~ trimws(paste(winter1,summer1,rain1,veg1))))
-                         
 
+#-----
                          unique(ptssf3$probiome)
 
+                         library(rpart)
+                         library(rpart.plot)
+
+                         test <- subset(ptssf3)
+
+                         rp <- rpart(probiome ~ Tg+cindex2+crange2+m+elev,
+                                     data=test)#, cp = 0.01, maxdepth = 6)
+
+                         png(filename="biomeclass.png",width = 10, height = 3, units = 'in', res = 600)
+                               rpart.plot(rp, extra=108)
+                         dev.off()
+                         
+                         
+                         
+                         
+                         
+                         
+                         
                          
 mon <- 1:12
 mnn <- sprintf("%02d", mon) 
