@@ -156,10 +156,12 @@ ptssf3 <- bpts |> mutate(veg1 = case_when(ECO_NAME %in% c('Guayanan Highlands mo
                                             !is.na(veg1) ~ trimws(paste(winter1,summer1,rain1,veg1))))
 #----------------
 
-ptssf3 <- ptssf3 |> subset((BIOME %in% c(1,2,3,4,5,6)  & m >= 0.333 & Tg >= 6) | 
-                                          BIOME %in% c(7,8,9,12,14) | (BIOME %in% c(99,11) & Tg < 6) | 
-                             (BIOME %in% c(10) & elev >= 500 | Tg < 6) |(BIOME %in% c(13) & m < 0.5)) |> 
-  subset(!((BIOME %in% c(10) | grepl('montane|yungas|alpine', tolower(ECO_NAME))) & elev < 1000)) |> mutate(probiome = paste(BIOME, ECO_NAME))
+ptssf3 <- ptssf3 |> subset(!(BIOME %in% c(1,2,3,4,5,6)  & m < 0.333) & 
+                             !(BIOME %in% c(1,2,3,4,5,6,7,8,9,12,14) & Tg < 6) &  
+                             !(BIOME %in% c(99,11) & Tg >= 6) & 
+                             !((BIOME %in% c(10) | grepl('montane|yungas|alpine', tolower(ECO_NAME))) & elev < 1000) &
+                             !(BIOME %in% c(13) & m >= 0.5)) |> 
+  mutate(probiome = paste(BIOME, ECO_NAME))
 
 
                          
