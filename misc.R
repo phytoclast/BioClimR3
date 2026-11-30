@@ -154,6 +154,41 @@ ptssf3 <- bpts |> mutate(veg1 = case_when(ECO_NAME %in% c('Guayanan Highlands mo
                                             Tg < 6 ~ trimws(paste(winter1,summer1,rain1,'tundra')),
                                             m < 0.2 ~ trimws(paste(winter1,summer1,'desert')),
                                             !is.na(veg1) ~ trimws(paste(winter1,summer1,rain1,veg1))))
+#----------------
+
+ptssf3 <- ptssf3 |> subset((BIOME %in% c(1,2,3,4,5,6)  & m >= 0.333 & Tg >= 6) | 
+                                          BIOME %in% c(7,8,9,12,14) | (BIOME %in% c(99,11) & Tg < 6) | 
+                             (BIOME %in% c(10) & elev >= 500 | Tg < 6) |(BIOME %in% c(13) & m < 0.5)) |> 
+  subset(!((BIOME %in% c(10) | grepl('montane|yungas|alpine', tolower(ECO_NAME))) & elev < 1000)) |> mutate(probiome = paste(BIOME, ECO_NAME))
+
+
+                         
+                         
+                         
+                         
+                         
+                         
+mon <- 1:12
+mnn <- sprintf("%02d", mon) 
+thesecols <- c(paste0('th',mnn),paste0('tl',mnn),paste0('p',mnn))
+cnmsnum <- c('Tg','cindix','m')
+
+od <- ptssf3 |> st_drop_geometry() |>  subset(!is.na(Tg) & !is.na(probiome)) |> group_by(winter1) |>
+  mutate(cindex = median(cindex)) |> group_by(summer1) |> mutate(Tg = median(Tg)) |>
+  group_by(rain1) |> mutate(m=median(m)) |> ungroup() |> subset(select=c(BIOME,winter1, summer1, rain1, veg1, probiome, Tg, cindex, m)) |> unique()
+od <- od |> arrange(cindex, m, Tg,veg1)|> arrange(BIOME, probiome)
+odprobiome <- unique(od$probiome)
+
+
+cnmsnum <- c("lat","lon","elev","Tg","m","cindex",thesecols)
+sumtab <- ptssf3 |> st_drop_geometry() |>  subset(!is.na(Tg) & !is.na(probiome)) |> 
+  mutate(probiome=factor(probiome, levels = odprobiome)) |> group_by(LEVEL_NAME,REGION_NAM,CONTINENT,probiome) |>
+  summarize(across(all_of(cnmsnum), median))|>ungroup() 
+
+saveRDS(sumtab, 'data/biomesum2.RDS')
+
+
+
 
 #-----
                          unique(ptssf3$probiome)
@@ -171,35 +206,6 @@ ptssf3 <- bpts |> mutate(veg1 = case_when(ECO_NAME %in% c('Guayanan Highlands mo
                          dev.off()
                          
                          
-                         
-                         
-                         
-                         
-                         
-                         
-mon <- 1:12
-mnn <- sprintf("%02d", mon) 
-thesecols <- c(paste0('th',mnn),paste0('tl',mnn),paste0('p',mnn))
-cnmsnum <- c('Tg','cindix','m')
-
-od <- ptssf3 |> st_drop_geometry() |>  subset(!is.na(Tg) & !is.na(probiome)) |> group_by(winter1) |>
-  mutate(cindex = median(cindex)) |> group_by(summer1) |> mutate(Tg = median(Tg)) |>
-  group_by(rain1) |> mutate(m=median(m)) |> ungroup() |> subset(select=c(winter1, summer1, rain1, veg1, probiome, Tg, cindex, m)) |> unique()
-od <- od |> arrange(cindex, m, Tg,veg1)
-odprobiome <- unique(od$probiome)
-
-
-cnmsnum <- c("lat","lon","elev","Tg","m","cindex",thesecols)
-sumtab <- ptssf3 |> st_drop_geometry() |>  subset(!is.na(Tg) & !is.na(probiome)) |> 
-  mutate(probiome=factor(probiome, levels = odprobiome)) |> group_by(LEVEL_NAME,REGION_NAM,CONTINENT,probiome) |>
-  summarize(across(all_of(cnmsnum), median))|>ungroup() 
-
-saveRDS(sumtab, 'data/biomesum.RDS')
-
-
-
-
-
 
 
 

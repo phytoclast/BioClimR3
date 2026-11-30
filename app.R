@@ -2,7 +2,7 @@ library(shiny)
 library(climatools)
 library(ggplot2)
 library(sf)
-biosum <- readRDS('data/biomesum.RDS')
+biosum <- readRDS('data/biomesum2.RDS')
 lakes <- readRDS(file='data/lakes.RDS')
 states <- readRDS(file='data/states.RDS')
 
