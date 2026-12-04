@@ -28,7 +28,7 @@ ui <- bslib::page_fluid(
         radioButtons(
           'soil','soil texture', choices = c('gravel'=0.04,sand=0.06535,'loam'=0.1104667,'muck'=0.5413333), selected =0.06535),
         sliderInput(
-          'root', 'Effective root depth (cm)', 100, min = 0, max = 500, step = 10)),
+          'root', 'Effective root depth (cm)', 100, min = 0.01, max = 500, step = 10)),
       fluidRow(
         verbatimTextOutput('AWC')),
       fluidRow(
@@ -120,11 +120,11 @@ server <- function(input, output) {
     prat <- MAP/(PET+0.01)
     m <- MAP/(PET+MAP+0.01)*100
     d <- 100-pAET/(PET+0.01)*100
-    Sd <- 100-AET/(PET+0.01)*100
+    Sd <- PET-AET
     # Tclx <- climatools::XtremLow(Tcl=Tcl,Tc=Tc,Tw=Tw)
     Tclx <- climatools::XtremLow(Tcl=Tcl,Lat=lat,Lon=lon,Elev=elev)
     # cindex <- pmin(Tc,Tcl+3)
-    cindex <- pmin(Tc,pmax(Tcl,Tc-6)+3)
+    cindex <- pmin(Tc,pmax(Tcl,Tc-6)+3)#Tcl+3
     # cindex <- pmin(Tc, Tclx*12/15+12)
     trindex <- Tg-cindex
     climatext <- paste0("lat: ",round(lat,1),"° | lon: ",round(lon,1),"° | elev: ",round(elev,0)," m| years: 1961-1990\n",
