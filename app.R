@@ -26,7 +26,7 @@ ui <- bslib::page_fluid(
       ###############################
       fluidRow(
         radioButtons(
-          'soil','soil texture', choices = c('gravel'=0.04,sand=0.06535,'loam'=0.1104667,'muck'=0.5413333), selected =0.06535),
+          'soil','soil texture', choices = c('gravel'=0.04,sand=0.06535,'loam'=0.1104667,'muck'=0.5413333), selected =0.1104667),
         sliderInput(
           'root', 'Effective root depth (cm)', 100, min = 0.01, max = 500, step = 10)),
       fluidRow(
@@ -37,7 +37,7 @@ ui <- bslib::page_fluid(
         radioButtons("RadioGraphtype",inline = T,  label = ("Select Graph"),
                      choiceNames = list(HTML("<font size=-3>Monthly"), 
                                         HTML("Summer × Winter"), 
-                                        HTML("Summer × Moisture"), 
+                                        HTML("Thermal × Moisture"), 
                                         HTML("Winter Cold"), 
                                         HTML("Map")
                      ),
@@ -126,6 +126,7 @@ server <- function(input, output) {
     # cindex <- pmin(Tc,Tcl+3)
     cindex <- pmin(Tc,pmax(Tcl,Tc-6)+3)#Tcl+3
     # cindex <- pmin(Tc, Tclx*12/15+12)
+    lindex <- pmin(1.843e-05*exp(cindex)+0.25*cindex+18, Tg)
     trindex <- Tg-cindex
     climatext <- paste0("lat: ",round(lat,1),"° | lon: ",round(lon,1),"° | elev: ",round(elev,0)," m| years: 1961-1990\n",
                         "MAAT: ",round(MAAT,1),"°C | MAP: ",round(MAP,0)," mm | PET: ",round(PET,0)," mm\n",
@@ -351,7 +352,7 @@ server <- function(input, output) {
     geom_polygon(data=bmm4, mapping=aes(x=x, y=y, fill='subhumid'),alpha = 0.1)+
     geom_polygon(data=bmm5, mapping=aes(x=x, y=y, fill='humid'),alpha = 0.1)+
     geom_polygon(data=bmm6, mapping=aes(x=x, y=y, fill='perhumid'),alpha = 0.1)+
-    geom_point(mapping=aes(x=m/100, y=Tg), color = 'black', size=5, shape =16)+
+    geom_point(mapping=aes(x=m/100, y=lindex), color = 'black', size=5, shape =16)+
     scale_fill_manual("Legend", values = c("alpine" = "cyan",
                                            "cool" = "green",
                                            "mild" = "yellow",
@@ -364,8 +365,8 @@ server <- function(input, output) {
                                            "humid" = "cyan",
                                            "perhumid" = "blue"
     ))+
-    scale_y_reverse(name= "Growing Season", breaks=c(0,6,12,18,24,30),
-                       labels=c('ice 0','alpine/arctic 6', 'cool 12', 'mild 18','warm 24','hot 30'), expand=FALSE)+
+    scale_y_reverse(name= "Thermal zone", breaks=c(0,6,12,18,24,30),
+                       labels=c('ice 0','alpine/arctic 6', 'subalpine/boreal 12 (-24)', 'montane/temperate 18 (0)','submontane/subtropical 24 (12)','tropical'), expand=FALSE)+
     scale_x_continuous(name= "P/PET Ratio", breaks=c(0, .1111, .2,0.3333,0.5,0.6667),
                        labels=c('perarid', 'arid 0.125', 'semiarid 0.25','subhumid 0.5','humid 1','perhumid 2'), expand=FALSE)+
     coord_fixed(ratio = 1/30,ylim = c(0,30), xlim = c(0, 1))+
