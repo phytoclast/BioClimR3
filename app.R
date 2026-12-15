@@ -91,7 +91,7 @@ server <- function(input, output) {
     
     boreal.rain=data.frame(y=c(6,6,12,12), x=c(0.667,1,1,0.667), zone='boreal rain forest')
     boreal.moist=data.frame(y=c(6,6,12,12), x=c(0.5,0.667,0.667,0.5), zone='boreal moist forest')
-    boreal.dry=data.frame(y=c(6,6,18,18), x=c(0.333,0.5,0.5,0.333), zone='steppe')
+    boreal.dry=data.frame(y=c(6,6,18,18), x=c(0.333,0.5,0.5,0.333), zone='cool dry forest/grassland')
     boreal.semiarid=data.frame(y=c(6,6,18,18), x=c(0.2,0.333,0.333,0.2), zone='cool semidesert')
     boreal.arid=data.frame(y=c(6,6,18,18), x=c(0,0.2,0.2,0), zone='cool desert')
     
@@ -100,8 +100,8 @@ server <- function(input, output) {
     
     subtropical.rain=data.frame(y=c(18,18,24,24), x=c(0.667,1,1,0.667), zone='subtropical rain forest')
     subtropical.moist=data.frame(y=c(18,18,24,24), x=c(0.5,0.667,0.667,0.5), zone='subtropical moist forest')
-    subtropical.dry=data.frame(y=c(18,18,24,24), x=c(0.333,0.5,0.5,0.333), zone='subtropical chaparral')
-    subtropical.semiarid=data.frame(y=c(18,18,24,24), x=c(0.2,0.333,0.333,0.2), zone='subtropical semidesert')
+    subtropical.dry=data.frame(y=c(18,18,24,24), x=c(0.333,0.5,0.5,0.333), zone='subtropical dry woodland/savanna')
+    subtropical.semiarid=data.frame(y=c(18,18,24,24), x=c(0.2,0.333,0.333,0.2), zone='subtropical thorn scrub')
     subtropical.arid=data.frame(y=c(18,18,30,30), x=c(0,0.2,0.2,0), zone='warm desert')
     
     tropical.rain=data.frame(y=c(24,24,30,30), x=c(0.667,1,1,0.667), zone='tropical rain forest')
@@ -135,13 +135,13 @@ server <- function(input, output) {
                                              "boreal moist forest",
                                              "temperate rain forest",
                                              "temperate moist forest",
-                                             "steppe",
+                                             "cool dry forest/grassland",
                                              "cool semidesert",
                                              "cool desert",
                                              "subtropical rain forest",
                                              "subtropical moist forest",
-                                             "subtropical chaparral",
-                                             "subtropical semidesert",
+                                             "subtropical dry woodland/savanna",
+                                             "subtropical thorn scrub",
                                              "warm desert",
                                              "tropical rain forest",
                                              "tropical moist forest",
@@ -189,7 +189,7 @@ server <- function(input, output) {
     # cindex <- pmin(Tc,Tcl+3)
     cindex <- pmin(Tc,pmax(Tcl,Tc-6)+3)#Tcl+3
     # cindex <- pmin(Tc, Tclx*12/15+12)
-    lindex <- pmin(1.843e-05*exp(cindex)+0.25*cindex+18, Tg)
+    lindex <- pmin(1.843e-05*exp(cindex)+0.25*cindex+18, Tg,30)
     trindex <- Tg-cindex
     climatext <- paste0("lat: ",round(lat,1),"° | lon: ",round(lon,1),"° | elev: ",round(elev,0)," m| years: 1961-1990\n",
                         "MAAT: ",round(MAAT,1),"°C | MAP: ",round(MAP,0)," mm | PET: ",round(PET,0)," mm\n",
@@ -401,18 +401,15 @@ server <- function(input, output) {
                                              "dry tundra" = "#d9ec9a",
                                              "boreal rain forest" = "#45A777FF",
                                              "boreal moist forest" = "#4c802f",
-                                             "steppe" = "#f2df91",
+                                             "cool dry forest/grassland" = "#f2df91",
                                              "cool semidesert" = "#d8b62f",
                                              "cool desert" = "#aa912c",
                                              "temperate rain forest" = "#59D57BFF",
                                              "temperate moist forest" = "#74dd37",
-                                             "temperate.dry" = "#f2df91",
-                                             "temperate.semiarid" = "#d8b62f",
-                                             "temperate.arid" = "#aa912c",
                                              "subtropical rain forest" = "#4E747A",
                                              "subtropical moist forest" = "#8ab416",
-                                             "subtropical chaparral" = "#caa3d8",
-                                             "subtropical semidesert" = "#bb53e1",
+                                             "subtropical dry woodland/savanna" = "#caa3d8",
+                                             "subtropical thorn scrub" = "#bb53e1",
                                              "warm desert" = "#B45860",
                                              "tropical rain forest" = "#107399",
                                              "tropical moist forest" = "#0db154",
