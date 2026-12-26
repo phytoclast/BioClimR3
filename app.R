@@ -299,7 +299,8 @@ server <- function(input, output) {
   e = monthly PET.\n
   a = monthly actual evapotranspiration (considers both precipitation and soil water).\n
   u = monthly precipitation surplus.\n
-  Ra = mean daily solar radiation.")
+  Ra = mean daily solar radiation.\n
+      Data represent the 1961-1990 climate period, a period more representative of climate under which biome distributions have developed than the present period of warming. Global monthly daily high and low temperature and precipitation data were downloaded from TerraClimate in 2026 (https://www.climatologylab.org/terraclimate.html) for the 1961-1990 climatic normal period (~4 km resolution). Anomalies in the western US (station location errors?) were repaired using regression curves from adjacent landscape. Certain abrupt data joins were noticed along a parallel and a meridian in the Lower 48, and were smoothed with some attemped to preserve the landscape patterns. Chelsa preciptation data were found to have more realistic patterns in mountainous areas but were only available for the 1980-2010 period. To better represent precipitation for 1961-1990 baseline, the TerraClimate product for the 1981-2010 was downloaded. A ratio was calculated from a focal average of the two climate periods and used to project the Chelsa precipitation to the earlier period.")
     
     rv$climaref <-climaref
     
@@ -501,6 +502,7 @@ server <- function(input, output) {
   })
   output$climaref <- renderText({
     rv$climaref
+    
     
   })
   output$Climtab = renderTable({ 
